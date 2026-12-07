@@ -1,9 +1,11 @@
-- hosts: ohserver
+- hosts: thelinux
   vars_files: 
     - /mnt/c/Users/{{ lookup('env','USER' )}}/apikeys/mqvariables.enc
   vars:
     srcdir: "/mnt/c/Users/{{ lookup('env','USER' )}}/OneDrive/dev/tackley/energy/energy_extras"
-    targdir:  "{{ ansible_env.HOME }}/src/energy_extras"
+    targdir:  "{{ ansible_env.HOME }}/src/energy/extras"
+    datadir: ~/data/energy
+    logdir: ~/logs
   environment: 
     LD_LIBRARY_PATH: /usr/local/lib
   tasks:
@@ -12,22 +14,32 @@
     copy: src={{ item.src }} dest={{ item.dest }} mode={{ item.mode }}
     with_items:
     - {src: '{{srcdir}}/energyExtras.py', dest: '{{targdir}}/', mode: '644', backup: yes }
-    - {src: '{{srcdir}}/mqConfig.py.sample', dest: '{{targdir}}/mqConfig.py', mode: '644', backup: yes }
-    - {src: '{{srcdir}}/keepUpdated.sh', dest: '{{targdir}}/', mode: '744', backup: yes }
+    - {src: '{{srcdir}}/config.ini.sample', dest: '{{targdir}}/config.ini', mode: '644', backup: yes }
     - {src: '{{srcdir}}/updateHousePower.sh', dest: '{{targdir}}/', mode: '744', backup: yes }
 
-  - name: update broker
-    ansible.builtin.replace:
-      path: '{{targdir}}/mqConfig.py'
-      regexp: "someserver.net"
-      replace: "metsatpi"
-  - name: update mquser
-    ansible.builtin.replace:
-      path: '{{targdir}}/mqConfig.py'
-      regexp: "mquser"
-      replace: "sensors"
-  - name: update mqpasswd
-    ansible.builtin.replace:
-      path: '{{targdir}}/mqConfig.py'
-      regexp: "mqpass"
-      replace: "{{ mqsenspassword }}"
+  - name: set datadir
+    lineinfile:
+      path: '{{targdir}}/config.ini'
+      regexp: 'datadir = '
+      line: 'datadir = {{ datadir }}'
+  - name: set logdir
+    lineinfile:
+      path: '{{targdir}}/config.ini'
+      regexp: 'logdir = '
+      line: 'logdir = {{ logdir }}'
+  - name: update MQTT broker
+    lineinfile:
+      path: '{{targdir}}/config.ini'
+      regexp: 'BROKER = '
+      line: 'BROKER = metsatpi'
+  - name: update MQTT username
+    lineinfile:
+      path: '{{targdir}}/config.ini'
+      regexp: 'USERNAME = '
+      line: 'USERNAME = rmscams'
+  - name: update MQTT password
+    lineinfile:
+      path: '{{targdir}}/config.ini'
+      regexp: 'PASSWORD = '
+      line: 'PASSWORD = {{ rmscampassword }}'
+

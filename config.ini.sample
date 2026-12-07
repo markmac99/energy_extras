@@ -1,0 +1,13 @@
+# Copyright Mark McIntyre 2026
+# config file for EnergyExtras
+
+[site]
+datadir = 
+logdir = 
+
+[mqtt]
+BROKER = 
+USERNAME = 
+PASSWORD = 
+MQPORT = 1883
+CAFILE = 
